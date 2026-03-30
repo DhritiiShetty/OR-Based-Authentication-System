@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — QR Auth</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="card wide">
+        <div class="dash-header">
+          <div>
+            <h1>Welcome, {{ username }}</h1>
+            <p class="subtitle">Your account overview</p>
+          </div>
+          <a class="btn btn-danger" style="width: auto; margin-top: 0" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+
+        {% include "_flash.html" %}
+
+        <dl class="meta-grid">
+          <dt>Email</dt>
+          <dd>{{ email }}</dd>
+          <dt>Last login</dt>
+          <dd>{% if last_login %}{{ last_login.strftime("%Y-%m-%d %H:%M:%S") }}{% else %}—{% endif %}</dd>
+        </dl>
+
+        <h2 style="font-size: 1.1rem; margin: 0 0 10px">Login history</h2>
+        <div class="table-wrap">
+          <table class="history">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Login time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if history %}
+                {% for row in history %}
+                  <tr>
+                    <td>{{ row.id }}</td>
+                    <td>{{ row.username }}</td>
+                    <td>{% if row.login_time %}{{ row.login_time.strftime("%Y-%m-%d %H:%M:%S") }}{% else %}—{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="3">No logins yet.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="links" style="margin-top: 20px">
+          <a href="{{ url_for('login') }}">Generate new QR</a>
+          ·
+          <a href="{{ url_for('scan') }}">Camera scan</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

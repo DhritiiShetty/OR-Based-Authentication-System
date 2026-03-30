@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register — QR Auth</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="card">
+        <h1>Create account</h1>
+        <p class="subtitle">Register to use QR-based login.</p>
+
+        {% include "_flash.html" %}
+
+        <form method="post" action="{{ url_for('register') }}">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" required autocomplete="username" />
+
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" required autocomplete="email" />
+
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" required autocomplete="new-password" />
+
+          <button type="submit" class="btn btn-success">Register</button>
+        </form>
+
+        <div class="links">
+          <a href="{{ url_for('login') }}">Back to login</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+Flask
+PyMySQL
+qrcode
+cryptography
+pillow
+python-dotenv

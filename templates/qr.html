@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your QR — QR Auth</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="card wide">
+        <h1>Scan to login</h1>
+        <p class="subtitle">Hello <strong>{{ username }}</strong>. This code is valid for <strong>{{ expires_in }}</strong> seconds.</p>
+
+        {% include "_flash.html" %}
+
+        <div class="timer" id="countdown">{{ expires_in }}</div>
+
+        <div class="qr-wrap">
+          <img src="{{ url_for('static', filename=qr_image) }}" alt="Login QR code" />
+        </div>
+
+        <p class="hint">If scanning fails, open this link on the device that should log in (phone must use your PC’s LAN address, not 127.0.0.1):</p>
+        <p class="verify-url">{{ verify_url }}</p>
+
+        <div class="btn-row">
+          <a class="btn btn-secondary" href="{{ url_for('login') }}">Back</a>
+          <a class="btn btn-primary" href="{{ verify_url }}">Open verify link</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var seconds = {{ expires_in | int }};
+        var el = document.getElementById("countdown");
+        var loginUrl = {{ url_for('login') | tojson }} + "?expired=1";
+
+        function tick() {
+          if (seconds <= 0) {
+            el.textContent = "QR Expired";
+            el.classList.add("expired");
+            setTimeout(function () {
+              window.location.href = loginUrl;
+            }, 900);
+            return;
+          }
+          el.textContent = seconds;
+          seconds -= 1;
+          setTimeout(tick, 1000);
+        }
+        tick();
+      })();
+    </script>
+  </body>
+</html>

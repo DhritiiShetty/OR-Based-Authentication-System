@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scan QR — QR Auth</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div class="page">
+      <div class="card wide">
+        <h1>Scan QR code</h1>
+        <p class="scan-note">
+          Allow camera access. Point at the login QR on your screen. This device will be signed in after a successful scan.
+          On a laptop, use the <strong>front</strong> webcam if the rear camera is not available.
+        </p>
+
+        {% if logged_in %}
+        <div class="notice">
+          Signed in as <strong>{{ logged_in.username }}</strong> on this browser.
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          — scanning a valid QR will switch this session to that account.
+        </div>
+        {% endif %}
+
+        {% include "_flash.html" %}
+
+        <div id="reader"></div>
+        <p id="scan-status" class="hint" style="text-align: center; margin-top: 12px"></p>
+
+        <div class="links">
+          <a href="{{ url_for('login') }}">Back to login</a>
+          {% if logged_in %}
+          · <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var verifyBase = {{ verify_base | tojson }};
+        var statusEl = document.getElementById("scan-status");
+        var done = false;
+        var html5QrCode;
+
+        function goVerify(decodedText) {
+          if (done) return;
+          done = true;
+          var text = (decodedText || "").trim();
+          if (!text) return;
+
+          if (/^https?:\/\//i.test(text)) {
+            window.location.href = text;
+            return;
+          }
+          window.location.href = verifyBase + "?token=" + encodeURIComponent(text);
+        }
+
+        function onScanSuccess(decodedText) {
+          if (done) return;
+          statusEl.textContent = "QR detected — verifying…";
+          html5QrCode
+            .stop()
+            .then(function () {
+              goVerify(decodedText);
+            })
+            .catch(function () {
+              goVerify(decodedText);
+            });
+        }
+
+        function onScanError() {}
+
+        var scanConfig = { fps: 10, qrbox: { width: 260, height: 260 } };
+
+        function startWith(cfg) {
+          return html5QrCode.start(cfg, scanConfig, onScanSuccess, onScanError);
+        }
+
+        if (typeof Html5Qrcode === "undefined") {
+          statusEl.textContent = "Could not load scanner library. Check your network.";
+          return;
+        }
+
+        html5QrCode = new Html5Qrcode("reader");
+
+        startWith({ facingMode: "environment" })
+          .catch(function () {
+            statusEl.textContent = "Back camera unavailable — trying front camera…";
+            return startWith({ facingMode: "user" });
+          })
+          .catch(function () {
+            statusEl.textContent = "Trying first available camera…";
+            return Html5Qrcode.getCameras().then(function (cams) {
+              if (!cams || !cams.length) {
+                throw new Error("No camera found");
+              }
+              return startWith({ deviceId: { exact: cams[0].id } });
+            });
+          })
+          .then(function () {
+            statusEl.textContent = "Camera ready — scanning…";
+          })
+          .catch(function (err) {
+            statusEl.textContent =
+              "Camera error: " +
+              (err && err.message ? err.message : String(err)) +
+              ". Use http://127.0.0.1:5000 or https://, and allow camera access.";
+          });
+      })();
+    </script>
+  </body>
+</html>

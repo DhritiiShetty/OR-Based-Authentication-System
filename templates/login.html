@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login — QR Auth</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="card">
+        <h1>Login with QR</h1>
+        <p class="subtitle">Enter your username or email to generate a one-time QR code. Scan it to sign in.</p>
+
+        {% if logged_in %}
+        <div class="notice">
+          You are signed in as <strong>{{ logged_in.username }}</strong>.
+          <a href="{{ url_for('dashboard') }}">Open dashboard</a>.
+          Submitting the form below clears this session on <em>this</em> browser first, then creates a new login QR.
+        </div>
+        {% endif %}
+
+        {% include "_flash.html" %}
+
+        <form method="post" action="{{ url_for('generate_qr') }}">
+          <label for="identifier">Username or email</label>
+          <input id="identifier" type="text" name="identifier" placeholder="e.g. alice or alice@example.com" required autocomplete="username" />
+
+          <label for="password">Password (optional)</label>
+          <input id="password" type="password" name="password" placeholder="Optional verification" autocomplete="current-password" />
+          <p class="hint">QR is the main login method; password is optional.</p>
+
+          <label for="qr_base_url">Phone / QR base URL (for scanning from another device)</label>
+          <input
+            id="qr_base_url"
+            type="url"
+            name="qr_base_url"
+            placeholder="http://192.168.0.15:5000"
+            autocomplete="off"
+          />
+          <p class="hint">
+            <strong>Important:</strong> If you scan with your phone, do <strong>not</strong> use <code>127.0.0.1</code> — that points at the phone, not your PC.
+            On Windows run <code>ipconfig</code>, find <strong>IPv4 Address</strong> (e.g. 192.168.x.x), then enter
+            <code>http://THAT_IP:5000</code> here. Open this app using the same URL in your PC browser when generating the QR.
+            Or set environment variable <code>QR_BASE_URL</code> once.
+          </p>
+
+          <button type="submit" class="btn btn-primary">Generate QR</button>
+        </form>
+
+        <div class="links">
+          <a href="{{ url_for('register') }}">Create an account</a>
+          ·
+          <a href="{{ url_for('scan') }}">Scan QR with camera</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
